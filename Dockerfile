@@ -1,29 +1,15 @@
-FROM ghcr.io/jqlang/jq:latest AS jq-stage
-
-FROM eclipse-temurin:21-jdk AS build
-COPY --from=jq-stage /jq /usr/bin/jq
-# Test that jq works after copying
-RUN jq --version
+# ---------- Etapa de construccion ----------
+# Se usa Maven nativo (no ./mvnw) para no depender de la carpeta .mvn/wrapper
+# y se eliminan jq y los secretos comerciales de Vaadin (no se necesitan llaves de pago).
+FROM maven:3.9-eclipse-temurin-21 AS build
 
 ENV HOME=/app
 RUN mkdir -p $HOME
 WORKDIR $HOME
 COPY . $HOME
 
-# If you have a Vaadin Pro key, pass it as a secret with id "proKey":
-#
-#   $ docker build --secret id=proKey,src=$HOME/.vaadin/proKey .
-#
-# If you have a Vaadin Offline key, pass it as a secret with id "offlineKey":
-#
-#   $ docker build --secret id=offlineKey,src=$HOME/.vaadin/offlineKey .
-
 RUN --mount=type=cache,target=/root/.m2 \
-    --mount=type=secret,id=proKey \
-    --mount=type=secret,id=offlineKey \
-    sh -c 'PRO_KEY=$(jq -r ".proKey // empty" /run/secrets/proKey 2>/dev/null || echo "") && \
-    OFFLINE_KEY=$(cat /run/secrets/offlineKey 2>/dev/null || echo "") && \
-    ./mvnw clean package -DskipTests -Dvaadin.proKey=${PRO_KEY} -Dvaadin.offlineKey=${OFFLINE_KEY}'
+    mvn clean package -DskipTests
 
 # Split the JAR into layers, so that the dependencies get their own image layer
 RUN cp target/*.jar application.jar && \
