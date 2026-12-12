@@ -1,0 +1,22 @@
+/* Add your styles here */
+
+/* Impresión de tickets y del Corte de Caja: solo se imprime el bloque con la clase area-impresion */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .area-impresion,
+    .area-impresion * {
+        visibility: visible;
+    }
+
+    .area-impresion {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: 100%;
+        border: none !important;
+    }
+}
