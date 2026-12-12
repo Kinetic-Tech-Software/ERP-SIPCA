@@ -79,14 +79,22 @@
 
         <!-- Flyway: migraciones de base de datos -->
         <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
 
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
+
+        <!-- BCrypt para cifrado de contraseñas (RNF-01) -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+
+        <!-- CU-20: la exportación a XLSX y PDF se hace con el JDK (ReporteExportador), sin librerías externas -->
 
         <!-- Pruebas -->
         <dependency>
